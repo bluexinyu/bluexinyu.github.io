@@ -443,3 +443,7 @@ main h1:after{content:'';display:block;width:36px;height:3px;border-radius:2px;b
 .about-body{max-width:none}
 .page-research main{max-width:none}
 @media(max-width:800px){.site-header nav{position:static}html{scroll-padding-top:28px}}
+
+.pub-status{font-style:italic;color:#18453b;margin-right:.5em}
+.pub-coverage{font-size:13px;color:#666;margin:.25em 0 0}
+.pub-coverage a{color:#18453b}
