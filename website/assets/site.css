@@ -503,3 +503,9 @@ a.keycap:hover{transform:none;box-shadow:none;border-color:var(--green);backgrou
 .pub-filters{overflow-x:auto;scrollbar-width:none;padding-right:28px;margin-right:-4px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
 .pub-filters::-webkit-scrollbar{display:none}
 }
+/* Page titles duplicate the active nav tab: keep the h1 for screen readers and
+   search engines, hide it visually (404 keeps its visible title). (2026-12-08) */
+body:not(.page-404) .page-heading h1{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+body:not(.page-404) .page-heading{padding:44px 0 0}
+body:not(.page-404) .page-heading p{margin:0 0 32px}
+@media(max-width:800px){body:not(.page-404) .page-heading{padding-top:28px}}
