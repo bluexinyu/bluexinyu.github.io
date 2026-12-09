@@ -447,3 +447,59 @@ main h1:after{content:'';display:block;width:36px;height:3px;border-radius:2px;b
 .pub-status{font-style:italic;color:#18453b;margin-right:.5em}
 .pub-coverage{font-size:13px;color:#666;margin:.25em 0 0}
 .pub-coverage a{color:#18453b}
+
+/* ===== Quiet top bar + flat contact links (2026-12-08) =====
+   Replaces the boxed tab-bar nav with a thin sticky bar: brand left, links right.
+   On About the nav sits above the hero in the same position as on inner pages. */
+.site-header{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:24px;position:sticky;top:0;z-index:50;min-height:64px;margin:0;padding:0;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.masthead{margin:0}
+.brand{font-size:26px;line-height:1.2}
+.site-header nav{position:static;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;flex-wrap:nowrap;justify-content:flex-end;gap:0 24px;font-size:14.5px}
+.page-about .site-header nav{margin:0}
+.site-header nav a{position:relative;min-height:64px;padding:0;border-radius:0;background:none;color:var(--muted);font-weight:450;white-space:nowrap}
+.site-header nav a:hover{background:none;color:var(--green)}
+.site-header nav a[aria-current=page]{background:none;color:var(--green);font-weight:600}
+.site-header nav a[aria-current=page]::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--green)}
+main{padding-top:8px}
+/* About: header holds nav + hero; only the nav bar sticks. */
+.page-about .site-header{display:contents}
+.page-about .site-header nav{position:sticky;top:0;z-index:50;min-height:64px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.site-header .hero{margin-top:52px;gap:40px}
+.hero-photo{width:156px;height:156px;flex-basis:156px;border-radius:10px;box-shadow:none}
+.hero-name{font-size:44px}
+.hero-role{margin-top:2px}
+/* Contact links and topic tags: flat outlines instead of raised keycaps. */
+.keycaps{gap:8px;margin-top:20px}
+.keycap{height:36px;padding:0 14px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:none;color:var(--green);font-size:13.5px;transition:border-color .15s ease,background-color .15s ease}
+.keycap.icon-only{width:36px}
+.keycap .link-icon{width:16px;height:16px}
+a.keycap:hover{transform:none;box-shadow:none;border-color:var(--green);background:var(--tint)}
+.interest-tags{gap:8px;margin-top:28px}
+.interest-tags li{height:30px;padding:0 12px;border-radius:15px;background:var(--soft);box-shadow:none;border:1px solid transparent;font-size:12.5px}
+
+@media(max-width:800px){
+.site-header{position:static;flex-direction:column;align-items:flex-start;gap:2px;padding-top:18px;min-height:0}
+.site-header nav,.page-about .site-header nav{position:static;width:100%;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:0 20px;min-height:0}
+.site-header nav::-webkit-scrollbar{display:none}
+.site-header nav,.page-about .site-header nav{padding-right:28px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+.site-header nav a{min-height:44px;padding:0}
+.page-about .site-header nav{padding-top:6px}
+.site-header .hero{margin-top:32px;gap:28px}
+.hero-photo{width:128px;height:128px;flex-basis:128px}
+.hero-name{font-size:38px}
+}
+@media(max-width:600px){
+.site-header nav,.page-about .site-header nav{gap:0 18px;font-size:14px}
+.site-header .hero{gap:18px}
+.hero-photo{width:112px;height:112px;flex-basis:112px}
+}
+@media print{
+.site-header{position:static;border:0}
+}
+/* Research filters on a single line (2026-12-08) */
+.pub-filters{flex-wrap:nowrap;gap:6px}
+.pub-filters button{flex:0 0 auto;white-space:nowrap;padding:5px 10px;font-size:12.5px}
+@media(max-width:840px){
+.pub-filters{overflow-x:auto;scrollbar-width:none;padding-right:28px;margin-right:-4px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+.pub-filters::-webkit-scrollbar{display:none}
+}
