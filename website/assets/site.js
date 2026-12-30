@@ -1,68 +1,113 @@
+// Research: filter papers by area. Other pages link here with #area-name.
 (() => {
- const directory=document.querySelector('.research-directory');
- if(!directory)return;
- const tabs=[...directory.querySelectorAll('a')];
- const panels=tabs.map(tab=>document.getElementById(tab.hash.slice(1)));
- const compact=window.matchMedia('(max-width:800px)');
- directory.setAttribute('role','tablist');
- function orientation(){directory.setAttribute('aria-orientation',compact.matches?'horizontal':'vertical');}
- orientation();compact.addEventListener('change',orientation);
- tabs.forEach((tab,i)=>{
-  tab.setAttribute('role','tab');
-  tab.setAttribute('aria-controls',panels[i].id);
-  panels[i].setAttribute('role','tabpanel');
-  panels[i].setAttribute('aria-labelledby',tab.id);
-  panels[i].tabIndex=0;
- });
- function activate(index,focus=false,updateURL=false){
-  tabs.forEach((tab,i)=>{
-   const selected=i===index;
-   tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;
-   panels[i].hidden=!selected;
-  });
-  if(focus)tabs[index].focus();
-  if(updateURL)history.pushState(null,'',tabs[index].hash);
- }
- function fromURL(){
-  const index=tabs.findIndex(tab=>tab.hash===location.hash);
-  activate(index>=0?index:tabs.findIndex(tab=>tab.hash==='#human-ai-interaction'));
- }
- tabs.forEach((tab,i)=>{
-  tab.addEventListener('click',event=>{event.preventDefault();activate(i,false,true);});
-  tab.addEventListener('keydown',event=>{
-   const forward=compact.matches?'ArrowRight':'ArrowDown',back=compact.matches?'ArrowLeft':'ArrowUp';
-   const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:event.key===forward?(i+1)%tabs.length:event.key===back?(i+tabs.length-1)%tabs.length:null;
-   if(next!==null){event.preventDefault();activate(next,true,true);}
-   else if(event.key===' '){event.preventDefault();activate(i,false,true);}
-  });
- });
- window.addEventListener('popstate',fromURL);window.addEventListener('hashchange',fromURL);
- fromURL();
+  const tabs = [...document.querySelectorAll('.tabs button')];
+  if (!tabs.length) return;
+  const show = area => {
+    tabs.forEach(t => t.setAttribute('aria-pressed', String(t.dataset.filter === area)));
+    document.querySelectorAll('.cite').forEach(c => { c.hidden = area !== 'all' && c.dataset.area !== area; });
+    document.querySelectorAll('.year,.pub-group').forEach(g => { g.hidden = !g.querySelector('.cite:not([hidden])'); });
+  };
+  const fromHash = () => {
+    const area = location.hash.slice(1);
+    if (tabs.some(t => t.dataset.filter === area)) show(area);
+  };
+  tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.filter)));
+  addEventListener('hashchange', fromHash);
+  fromHash();
 })();
 
+// Collaboration: choose a person in the graph to list shared papers.
 (() => {
- // Research: filter the single publication list by area; #area hashes keep old links working.
- const bar=document.querySelector('.pub-filters');
- if(!bar)return;
- const buttons=[...bar.querySelectorAll('button')];
- const sections=[...document.querySelectorAll('.pub-section')];
- function apply(area,updateURL){
-  if(!buttons.some(b=>b.dataset.filter===area))area='all';
-  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===area)));
-  let total=0;
-  sections.forEach(section=>{
-   let shown=0;
-   section.querySelectorAll('.pub-year').forEach(group=>{
-    let n=0;group.querySelectorAll('.pub').forEach(li=>{const on=area==='all'||li.dataset.area===area;li.hidden=!on;n+=on;});
-    group.hidden=!n;shown+=n;
-   });
-   section.hidden=!shown;total+=shown;
-   const count=section.querySelector('.pub-count');if(count)count.textContent=shown;
+  const nodes = [...document.querySelectorAll('.node')];
+  const pick = node => {
+    const id = node.dataset.person;
+    nodes.forEach(n => {
+      n.classList.toggle('on', n === node);
+      n.setAttribute('aria-pressed', String(n === node));
+    });
+    document.querySelectorAll('.spoke').forEach(s => s.classList.toggle('on', s.dataset.person === id));
+    document.querySelectorAll('.net-card').forEach(c => { c.hidden = c.dataset.person !== id; });
+  };
+  nodes.forEach(n => {
+    n.addEventListener('click', () => pick(n));
+    n.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(n); }
+    });
   });
-  document.querySelector('.pub-empty').hidden=total>0;
-  if(updateURL)history.replaceState(null,'',area==='all'?location.pathname:'#'+area);
- }
- buttons.forEach(b=>b.addEventListener('click',()=>apply(b.dataset.filter,true)));
- window.addEventListener('hashchange',()=>apply(location.hash.slice(1),false));
- apply(location.hash.slice(1),false);
+})();
+
+// Beyond Academia: map, distance bar and list share one selected ride.
+(() => {
+  const map = document.querySelector('.ridemap');
+  if (!map) return;
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const bars = [...document.querySelectorAll('.rt-bar button')];
+  const routes = [...map.querySelectorAll('.route')];
+  const marker = document.querySelector('.rt-bike');
+  const bike = map.querySelector('.bike');
+  const svg = map.querySelector('svg');
+  let line, length, started, frame;
+
+  const place = t => {
+    const p = line.getPointAtLength(length * t);
+    const q = line.getPointAtLength(Math.min(length, length * t + 1));
+    const o = line.getPointAtLength(Math.max(0, length * t - 1));
+    bike.setAttribute('transform', `translate(${p.x} ${p.y}) scale(${q.x < o.x ? -1 : 1} 1)`);
+  };
+  const ride = now => {
+    started ??= now;
+    const t = ((now - started) % 5200) / 4200; // ride for 4.2 s, rest for 1 s, repeat
+    place(Math.min(1, t));
+    frame = requestAnimationFrame(ride);
+  };
+  const select = id => {
+    document.querySelectorAll('[data-ride]').forEach(el => {
+      const on = el.dataset.ride === id;
+      if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', String(on));
+      else el.classList.toggle('on', on);
+    });
+    const bar = bars.find(b => b.dataset.ride === id);
+    const total = bars.reduce((sum, b) => sum + +b.dataset.miles, 0);
+    const before = bars.slice(0, bars.indexOf(bar)).reduce((sum, b) => sum + +b.dataset.miles, 0);
+    marker.style.left = (before + bar.dataset.miles / 2) / total * 100 + '%';
+    const color = getComputedStyle(bar).getPropertyValue('--c');
+    document.querySelectorAll('.bike-color').forEach(g => g.style.setProperty('--b', color));
+    svg.setAttribute('aria-label', `Map of five bike rides across China. Selected: ${bar.getAttribute('aria-label')}.`);
+    line = routes.find(r => r.dataset.ride === id).querySelector('.line');
+    length = line.getTotalLength();
+    cancelAnimationFrame(frame);
+    started = undefined;
+    if (still) place(.5); else frame = requestAnimationFrame(ride);
+  };
+  document.querySelectorAll('[data-ride]').forEach(el => el.addEventListener('click', () => select(el.dataset.ride)));
+  select('4');
+})();
+
+// Beyond Academia: enlarge photos.
+(() => {
+  const photos = [...document.querySelectorAll('.album button')];
+  const box = document.querySelector('.lightbox');
+  if (!photos.length || !box) return;
+  const frame = box.querySelector('.lb-frame'), caption = box.querySelector('.lb-text');
+  let at = 0;
+  const show = i => {
+    at = (i + photos.length) % photos.length;
+    const button = photos[at], source = button.querySelector('img');
+    const crop = ['crop-water', 'crop-fields'].find(c => button.classList.contains(c));
+    const img = new Image();
+    img.src = source.src;
+    img.alt = source.alt;
+    frame.className = 'lb-frame' + (crop ? ' lb-crop ' + crop : '');
+    frame.replaceChildren(img);
+    caption.textContent = source.alt;
+  };
+  photos.forEach((b, i) => b.addEventListener('click', () => { show(i); box.showModal(); }));
+  box.querySelector('.lb-prev').addEventListener('click', () => show(at - 1));
+  box.querySelector('.lb-next').addEventListener('click', () => show(at + 1));
+  box.querySelector('.lb-close').addEventListener('click', () => box.close());
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1);
+  });
 })();
