@@ -230,8 +230,8 @@ body{font-size:18px}
 .side-links a{min-width:44px;min-height:44px}
 .meta a{display:inline-flex;align-items:center;min-width:32px;min-height:32px}
 h1{font-size:34px}
-.tbar{flex-wrap:wrap;gap:12px}
-.tbar button{flex:1 1 40%;min-height:44px}
+.tbar button{min-height:44px}
+.tbar-lbl{font-size:12px}
 .cite{grid-template-columns:30px minmax(0,1fr)}
 .cv-view{gap:12px;height:70vh;padding:12px}
 .courses li{grid-template-columns:1fr;gap:2px}
