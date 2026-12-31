@@ -1,7 +1,9 @@
-/* Xinyu Zhang academic site. Type: Crimson Pro (serif) + Perun (sans), both SIL OFL. */
+/* Xinyu Zhang academic site. Type: Crimson Pro (serif) + Perun (sans) + Noto Serif SC (Chinese name), all SIL OFL. */
 @font-face{font-family:"Crimson Pro";src:url(fonts/CrimsonPro-latin.woff2) format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
 @font-face{font-family:"Crimson Pro";src:url(fonts/CrimsonPro-latin-italic.woff2) format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
 @font-face{font-family:"Perun";src:url(fonts/Perun-latin.woff2) format("woff2");font-weight:100 700;font-style:normal;font-display:swap}
+/* Only the three characters of 张芯渝; re-subset if the Chinese text changes. */
+@font-face{font-family:"Noto Serif SC";src:url(fonts/NotoSerifSC-name.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
 :root{--bg:#fff;--ink:#1f2328;--grey:#5f6670;--line:#e3e5e8;--green:#18453b;--serif:"Crimson Pro",Georgia,"Times New Roman",serif;--sans:"Perun",system-ui,-apple-system,"Segoe UI",sans-serif}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;border:0 solid}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
@@ -22,7 +24,7 @@ a:hover{text-decoration:underline;text-underline-offset:3px}
 .bar-in{display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:68px}
 .brand{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:22px;font-weight:600;white-space:nowrap}
 .brand:hover{text-decoration:none}
-.zh{margin-left:6px;color:var(--grey);font-family:"Songti SC",STSong,"Noto Serif SC","Noto Serif CJK SC",SimSun,serif;font-weight:400}
+.zh{margin-left:8px;color:var(--grey);font-family:"Noto Serif SC","Songti SC",STSong,serif;font-size:.86em;font-weight:500;letter-spacing:.08em}
 .bar ul{display:flex;gap:24px}
 .bar nav a{display:inline-flex;align-items:center;min-height:44px;border-bottom:2px solid transparent;color:var(--grey);font-family:var(--sans);font-size:15px;white-space:nowrap}
 .bar nav a:hover{color:var(--ink);text-decoration:none}
