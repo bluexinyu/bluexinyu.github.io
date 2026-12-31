@@ -1,17 +1,27 @@
-// Research: filter papers by area. Other pages link here with #area-name.
+// Research: pick an area on the bar to filter papers; pick it again (or Show all) to reset.
+// Headings, years and the review note disappear when they have no papers. #area-name also works.
 (() => {
-  const tabs = [...document.querySelectorAll('.tabs button')];
-  if (!tabs.length) return;
+  const bar = document.querySelector('.tbar');
+  if (!bar) return;
+  const areas = [...bar.querySelectorAll('button')], all = document.querySelector('.tbar-all');
   const show = area => {
-    tabs.forEach(t => t.setAttribute('aria-pressed', String(t.dataset.filter === area)));
-    document.querySelectorAll('.cite').forEach(c => { c.hidden = area !== 'all' && c.dataset.area !== area; });
+    areas.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === area)));
+    bar.classList.toggle('picked', !!area);
+    all.hidden = !area;
+    document.querySelectorAll('.cite').forEach(c => { c.hidden = !!area && c.dataset.area !== area; });
     document.querySelectorAll('.year,.pub-group').forEach(g => { g.hidden = !g.querySelector('.cite:not([hidden])'); });
+    // Number what is showing: publications count down, papers under review count up.
+    document.querySelectorAll('.pub-group').forEach(g => {
+      const nums = [...g.querySelectorAll('.cite:not([hidden]) .num')];
+      nums.forEach((n, i) => { n.textContent = `[${g.querySelector('.year') ? nums.length - i : i + 1}]`; });
+    });
   };
   const fromHash = () => {
     const area = location.hash.slice(1);
-    if (tabs.some(t => t.dataset.filter === area)) show(area);
+    if (areas.some(b => b.dataset.filter === area)) show(area);
   };
-  tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.filter)));
+  areas.forEach(b => b.addEventListener('click', () => show(b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.filter)));
+  all.addEventListener('click', () => { show(''); areas[0].focus({ preventScroll: true }); });
   addEventListener('hashchange', fromHash);
   fromHash();
 })();
